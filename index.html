@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edexcel A-Level Economics | 笔记&答题模板</title>
+    <!-- 引入图标 -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --secondary: #475569;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        /* 头部导航 */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        /* 分类筛选栏 */
+        .filter-bar {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 30px;
+            background: white;
+            color: var(--secondary);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 2rem;
+        }
+
+        /* 闪卡样式 */
+        .flashcard {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            perspective: 1000px;
+            height: 420px;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-6px);
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 1.8rem;
+            backface-visibility: hidden;
+            overflow-y: auto;
+        }
+
+        .card-front {
+            background: #ffffff;
+        }
+
+        .card-back {
+            background: #f8fafc;
+            transform: rotateY(180deg);
+            border-top: 4px solid var(--primary);
+        }
+
+        .card-tag {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: #dbeafe;
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .card-desc {
+            color: var(--secondary);
+            font-size: 0.95rem;
+        }
+
+        .card-content h4 {
+            margin: 1rem 0 0.5rem;
+            color: var(--primary);
+        }
+
+        .card-content ul, .card-content ol {
+            padding-left: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-content li {
+            margin: 0.4rem 0;
+            font-size: 0.92rem;
+        }
+
+        .card-content p {
+            font-size: 0.92rem;
+            margin: 0.5rem 0;
+        }
+
+        /* 翻转按钮 */
+        .flip-btn {
+            position: absolute;
+            bottom: 1.2rem;
+            right: 1.2rem;
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* 无数据提示 */
+        .empty-tip {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 0;
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .flashcard {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-book-open"></i> Edexcel A-Level Economics</h1>
+        <p>单元知识点 | 定义 | 答题模板 | 解题技巧 (Flashcards 闪卡版)</p>
+    </header>
+
+    <!-- 分类筛选 -->
+    <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">全部单元</button>
+        <button class="filter-btn" data-filter="unit1">Unit 1 市场与市场失灵</button>
+        <button class="filter-btn" data-filter="unit2">Unit 2 国民经济</button>
+        <button class="filter-btn" data-filter="unit3">Unit 3 商业行为</button>
+        <button class="filter-btn" data-filter="unit4">Unit 4 全球经济</button>
+        <button class="filter-btn" data-filter="exam">通用答题模板</button>
+    </div>
+
+    <!-- 闪卡容器 -->
+    <div class="container" id="cardContainer">
+        <!-- ========== Unit 1 卡片 ========== -->
+        <div class="flashcard" data-category="unit1">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">Unit 1 | 基础定义</span>
+                    <h3 class="card-title">Scarcity 稀缺性</h3>
+                    <div class="card-desc">
+                        经济学核心基础概念，必考名词解释
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Definition 定义</h4>
+                    <p>Scarcity means resources are limited while human wants are unlimited.</p>
+                    <h4>Key Points 要点</h4>
+                    <ul>
+                        <li>Creates the basic economic problem</li>
+                        <li>Leads to choice and opportunity cost</li>
+                    </ul>
+                    <h4>Essay/Define 答题句式</h4>
+                    <p><strong>Define:</strong> Scarcity refers to limited resources relative to unlimited human desires.</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" data-category="unit1">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">Unit 1 | 机会成本</span>
+                    <h3 class="card-title">Opportunity Cost 机会成本</h3>
+                    <div class="card-desc">
+                        选择产生的次优放弃选项，高频考点
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Definition 定义</h4>
+                    <p>The next best alternative foregone when making an economic choice.</p>
+                    <h4>Application 应用场景</h4>
+                    <ul>
+                        <li>Consumer choice</li>
+                        <li>Government spending decision</li>
+                        <li>Production choices for firms</li>
+                    </ul>
+                    <h4>答题模板</h4>
+                    <p>When choosing A, the opportunity cost is the benefit from the next best option B that is given up.</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" data-category="unit1">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">Unit 1 | 市场失灵</span>
+                    <h3 class="card-title">Market Failure 市场失灵</h3>
+                    <div class="card-desc">
+                        Unit1 大题核心考点，包含多种类型
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Definition</h4>
+                    <p>When the free market fails to allocate scarce resources efficiently, leading to welfare loss.</p>
+                    <h4>Main Types</h4>
+                    <ol>
+                        <li>Externalities (positive & negative)</li>
+                        <li>Merit / Demerit goods</li>
+                        <li>Public goods (non-rival, non-excludable)</li>
+                        <li>Information failure</li>
+                    </ol>
+                    <h4>Essay 答题结构</h4>
+                    <p>1.Define → 2.Analyse cause → 3.Evaluate impact → 4.Government solutions</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== Unit 2 卡片 ========== -->
+        <div class="flashcard" data-category="unit2">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">Unit 2 | 宏观基础</span>
+                    <h3 class="card-title">GDP 国内生产总值</h3>
+                    <div class="card-desc">
+                        衡量国家经济总量核心指标
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Definition</h4>
+                    <p>Total market value of all final goods and services produced within a country in a given year.</p>
+                    <h4>Types</h4>
+                    <ul>
+                        <li>Nominal GDP: not adjusted for inflation</li>
+                        <li>Real GDP: adjusted for inflation</li>
+                        <li>GDP per capita: average per person</li>
+                    </ul>
+                    <h4>Evaluation 评价角度</h4>
+                    <p>Limitations: ignore inequality, informal economy, quality of life.</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" data-category="unit2">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">Unit 2 | 宏观目标</span>
+                    <h3 class="card-title">Main Macroeconomic Objectives</h3>
+                    <div class="card-desc">
+                        四大宏观经济目标，简答/论述必考
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Four Key Objectives</h4>
+                    <ol>
+                        <li>Economic growth (rise in real GDP)</li>
+                        <li>Low unemployment</li>
+                        <li>Low & stable inflation</li>
+                        <li>Balance of payments equilibrium</li>
+                    </ol>
+                    <h4>Conflict between objectives</h4>
+                    <p>Higher growth may cause higher inflation; reducing inflation may raise unemployment.</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== Unit 3 卡片 ========== -->
+        <div class="flashcard" data-category="unit3">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">Unit 3 | 市场结构</span>
+                    <h3 class="card-title">Perfect Competition 完全竞争</h3>
+                    <div class="card-desc">
+                        经典市场结构，对比垄断必考
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Key Characteristics</h4>
+                    <ul>
+                        <li>Many small firms, price takers</li>
+                        <li>Homogeneous products</li>
+                        <li>No barriers to entry/exit</li>
+                        <li>Perfect information</li>
+                    </ul>
+                    <h4>Long run outcome</h4>
+                    <p>Firms earn normal profit; allocative & productive efficiency achieved.</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" data-category="unit3">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">Unit 3 | 市场结构</span>
+                    <h3 class="card-title">Monopoly 垄断</h3>
+                    <div class="card-desc">
+                        单一厂商市场，效率分析高频大题
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Definition</h4>
+                    <p>A market dominated by one single firm, with high barriers to entry.</p>
+                    <h4>Disadvantages</h4>
+                    <ul>
+                        <li>Higher price, lower output</li>
+                        <li>Allocative inefficiency, welfare loss</li>
+                        <li>Lack of incentive to innovate</li>
+                    </ul>
+                    <h4>Advantages</h4>
+                    <p>Economies of scale; supernormal profit for R&D investment.</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== Unit 4 卡片 ========== -->
+        <div class="flashcard" data-category="unit4">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">Unit 4 | 国际贸易</span>
+                    <h3 class="card-title">Comparative Advantage 比较优势</h3>
+                    <div class="card-desc">
+                        国际贸易核心理论，必背定义+分析
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Definition</h4>
+                    <p>The ability to produce a good at a lower opportunity cost than another country.</p>
+                    <h4>Core logic</h4>
+                    <p>Countries specialise in goods with comparative advantage, then trade → higher overall output.</p>
+                    <h4>Evaluation</h4>
+                    <p>Assumptions ignore transport costs, immobile factors of production.</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" data-category="unit4">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">Unit 4 | 汇率</span>
+                    <h3 class="card-title">Exchange Rate 汇率</h3>
+                    <div class="card-desc">
+                        汇率变动对进出口、通胀的影响分析
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Definition</h4>
+                    <p>The price of one currency in terms of another currency.</p>
+                    <h4>Appreciation 升值</h4>
+                    <p>Imports cheaper, exports more expensive → worsen current account.</p>
+                    <h4>Depreciation 贬值</h4>
+                    <p>Exports cheaper, imports dearer → improve current account.</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 通用答题模板 卡片 ========== -->
+        <div class="flashcard" data-category="exam">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">答题模板 | Define</span>
+                    <h3 class="card-title">定义题 (2/4 marks) 万能模板</h3>
+                    <div class="card-desc">
+                        简答题定义类标准答题句式
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>通用结构</h4>
+                    <p>1. 标准英文定义 (核心得分点)</p>
+                    <p>2. 补充1个简单特征/举例</p>
+                    <h4>例句套用</h4>
+                    <p>Q: Define inflation</p>
+                    <p>A: Inflation is a sustained increase in the general price level in an economy over time.</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard" data-category="exam">
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="card-tag">答题模板 | Essay</span>
+                    <h3 class="card-title">论述题 (12/20marks) 四段式模板</h3>
+                    <div class="card-desc">
+                        Edexcel 经济大题标准得分结构
+                    </div>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 查看解析&答题</button>
+                </div>
+                <div class="card-back card-content">
+                    <h4>Paragraph 1: Intro</h4>
+                    <p>Define key terms + state your viewpoint briefly</p>
+                    <h4>Paragraph 2: Analysis (For)</h4>
+                    <p>Use theory + diagram + chain of reasoning</p>
+                    <h4>Paragraph 3: Counter-analysis (Against)</h4>
+                    <p>Opposite view + limitations + exceptions</p>
+                    <h4>Paragraph 4: Evaluation & Conclusion</h4>
+                    <p>Judgement + depend on factors (time, economy, magnitude)</p>
+                    <button class="flip-btn"><i class="fas fa-exchange-alt"></i> 返回正面</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 卡片翻转功能
+        const flipBtns = document.querySelectorAll('.flip-btn');
+        flipBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const card = btn.closest('.flashcard');
+                card.classList.toggle('flipped');
+            });
+        });
+
+        // 分类筛选功能
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.flashcard');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 切换按钮激活状态
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filterVal = btn.dataset.filter;
+
+                // 筛选卡片
+                cards.forEach(card => {
+                    if(filterVal === 'all' || card.dataset.category === filterVal){
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
